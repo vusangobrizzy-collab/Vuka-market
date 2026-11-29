@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vuka Mark3t — SME Directory & Marketplace</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-wrap">
+        <a href="#" class="brand-logo" id="brandNameDisplay">Vuka Mark3t</a>
+        <span class="brand-tag" id="brandTagDisplay">SME Directory &amp; Marketplace</span>
+      </div>
+
+      <nav class="nav-actions">
+        <button type="button" class="btn btn-outline" id="openWhatsappModalBtn">
+          List Business (WhatsApp)
+        </button>
+        <button type="button" class="btn btn-outline" id="openCartBtn">
+          Cart (<span id="cartCount">0</span>)
+        </button>
+        <button type="button" class="btn btn-primary" id="ownerAuthBtn">
+          Owner Login
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Owner Studio Panel (Hidden until unlocked with password) -->
+  <section id="ownerStudio" class="owner-studio hidden" aria-label="Owner Studio">
+    <div class="container">
+      <div class="studio-header">
+        <div>
+          <h2>Owner Studio <span class="badge-lock">Unlocked</span></h2>
+          <p class="muted">Only you see this panel. Changes save to your browser and can be exported/imported for GitHub updates.</p>
+        </div>
+        <div class="studio-header-actions">
+          <button type="button" class="btn btn-secondary" id="exportDataBtn">Export JSON</button>
+          <button type="button" class="btn btn-secondary" id="importDataTriggerBtn">Import JSON</button>
+          <input type="file" id="importDataInput" accept=".json,application/json" class="hidden" />
+          <button type="button" class="btn btn-danger" id="lockOwnerBtn">Lock Studio</button>
+        </div>
+      </div>
+
+      <!-- Studio Tabs -->
+      <div class="studio-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tabSettings">Site &amp; WhatsApp/OneMoney</button>
+        <button type="button" class="tab-btn" data-tab="tabBusinesses">Businesses &amp; Links</button>
+        <button type="button" class="tab-btn" data-tab="tabGoods">Goods &amp; Prices</button>
+        <button type="button" class="tab-btn" data-tab="tabLedger">Private OneMoney Ledger</button>
+        <button type="button" class="tab-btn" data-tab="tabSecurity">Change Password</button>
+      </div>
+
+      <!-- Tab 1: Site Settings, WhatsApp & OneMoney -->
+      <div class="tab-panel active" id="tabSettings">
+        <form id="siteSettingsForm" class="grid-form">
+          <div class="field">
+            <label for="cfgBrandName">Platform Name</label>
+            <input type="text" id="cfgBrandName" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="cfgBrandTag">Tagline</label>
+            <input type="text" id="cfgBrandTag" maxlength="90" required />
+          </div>
+          <div class="field full-span">
+            <label for="cfgHeroTitle">Hero Headline</label>
+            <input type="text" id="cfgHeroTitle" maxlength="120" required />
+          </div>
+          <div class="field full-span">
+            <label for="cfgHeroSubtitle">Hero Subtitle</label>
+            <textarea id="cfgHeroSubtitle" rows="2" maxlength="260" required></textarea>
+          </div>
+          <div class="field">
+            <label for="cfgWhatsappNumber">Your WhatsApp Number (International format, e.g. 263771234567)</label>
+            <input type="text" id="cfgWhatsappNumber" pattern="[0-9+\s-]{7,20}" placeholder="263770000000" required />
+          </div>
+          <div class="field">
+            <label for="cfgOneMoneyNumber">Your OneMoney Number / Merchant Info (Private Note for You)</label>
+            <input type="text" id="cfgOneMoneyNumber" maxlength="100" placeholder="OneMoney: 071xxxxxxx" />
+          </div>
+          <div class="field full-span">
+            <label for="cfgOneMoneyInstructions">Onboarding / Payment Instructions Shown When Businesses Click List</label>
+            <textarea id="cfgOneMoneyInstructions" rows="2" maxlength="300"></textarea>
+          </div>
+          <div class="field full-span form-actions">
+            <button type="submit" class="btn btn-primary">Save Site Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Businesses & External Website Links -->
+      <div class="tab-panel" id="tabBusinesses">
+        <form id="businessForm" class="grid-form">
+          <input type="hidden" id="bizEditId" />
+          <div class="field">
+            <label for="bizName">Business Name</label>
+            <input type="text" id="bizName" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label for="bizCategory">Category</label>
+            <input type="text" id="bizCategory" maxlength="50" placeholder="e.g. Food, Apparel, Tech" required />
+          </div>
+          <div class="field">
+            <label for="bizLocation">Location / Area</label>
+            <input type="text" id="bizLocation" maxlength="80" placeholder="e.g. Nkulumane 5, Bulawayo" required />
+          </div>
+          <div class="field">
+            <label for="bizWebsite">Business Website URL (https://...)</label>
+            <input type="url" id="bizWebsite" maxlength="200" placeholder="https://example.com" required />
+          </div>
+          <div class="field full-span">
+            <label for="bizDescription">Short Business Description</label>
+            <textarea id="bizDescription" rows="2" maxlength="240" required></textarea>
+          </div>
+          <div class="field full-span form-actions">
+            <button type="submit" class="btn btn-primary" id="saveBizBtn">Add Business</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelBizEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Website</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ownerBizTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Goods & Prices -->
+      <div class="tab-panel" id="tabGoods">
+        <form id="goodForm" class="grid-form">
+          <input type="hidden" id="goodEditId" />
+          <div class="field">
+            <label for="goodBusinessSelect">Business</label>
+            <select id="goodBusinessSelect" required></select>
+          </div>
+          <div class="field">
+            <label for="goodTitle">Item / Product Name</label>
+            <input type="text" id="goodTitle" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label for="goodPrice">Price ($)</label>
+            <input type="number" id="goodPrice" min="0.01" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="goodStock">Stock Status</label>
+            <select id="goodStock">
+              <option value="In Stock">In Stock</option>
+              <option value="Limited">Limited</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+          <div class="field full-span">
+            <label for="goodNotes">Item Details</label>
+            <input type="text" id="goodNotes" maxlength="160" placeholder="Size, flavor, delivery note..." />
+          </div>
+          <div class="field full-span form-actions">
+            <button type="submit" class="btn btn-primary" id="saveGoodBtn">Add Product</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelGoodEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Business</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ownerGoodsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Private OneMoney Ledger (Visible Only When Unlocked) -->
+      <div class="tab-panel" id="tabLedger">
+        <form id="ledgerForm" class="grid-form">
+          <div class="field">
+            <label for="ledgerBizName">Business / Sender Name</label>
+            <input type="text" id="ledgerBizName" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label for="ledgerAmount">Amount Received via OneMoney ($)</label>
+            <input type="number" id="ledgerAmount" min="0.01" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="ledgerRef">OneMoney Ref / Date</label>
+            <input type="text" id="ledgerRef" maxlength="80" placeholder="e.g. OM-88412 / Nov 29" />
+          </div>
+          <div class="field">
+            <label for="ledgerStatus">Status</label>
+            <select id="ledgerStatus">
+              <option value="Confirmed">Confirmed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="field full-span form-actions">
+            <button type="submit" class="btn btn-primary">Record Payment</button>
+          </div>
+        </form>
+
+        <div class="ledger-summary">
+          <strong>Confirmed OneMoney Total:</strong> $<span id="ledgerTotalConfirmed">0.00</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Business / Sender</th>
+                <th>Amount</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 5: Change Owner Password -->
+      <div class="tab-panel" id="tabSecurity">
+        <form id="changePassForm" class="grid-form">
+          <div class="field">
+            <label for="currentPassInput">Current Password</label>
+            <input type="password" id="currentPassInput" required />
+          </div>
+          <div class="field">
+            <label for="newPassInput">New Password (min. 8 characters)</label>
+            <input type="password" id="newPassInput" minlength="8" required />
+          </div>
+          <div class="field">
+            <label for="confirmPassInput">Confirm New Password</label>
+            <input type="password" id="confirmPassInput" minlength="8" required />
+          </div>
+          <div class="field full-span form-actions">
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Public Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 id="heroTitleDisplay">Discover Local Businesses &amp; Shop Direct</h1>
+      <p id="heroSubtitleDisplay">Browse small enterprises, visit their official websites, and add goods to your cart.</p>
+      <div class="search-bar">
+        <input type="search" id="searchInput" placeholder="Search businesses, categories, or products..." aria-label="Search marketplace" />
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="ALL">All Categories</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Public Marketplace Content -->
+  <main class="container main-content">
+    <section>
+      <div class="section-head">
+        <h2>Featured Businesses</h2>
+        <span class="muted" id="bizCountLabel">0 businesses</span>
+      </div>
+      <div id="businessGrid" class="card-grid"></div>
+    </section>
+
+    <section class="section-spaced">
+      <div class="section-head">
+        <h2>Available Goods</h2>
+        <span class="muted" id="goodsCountLabel">0 items</span>
+      </div>
+      <div id="goodsGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong id="footerBrandName">Vuka Mark3t</strong> — Curated SME directory &amp; shopping hub.</p>
+      <button type="button" class="link-btn" id="footerWhatsappLink">Message Owner on WhatsApp</button>
+    </div>
+  </footer>
+
+  <!-- Password Login / Setup Modal -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Owner Sign In</h3>
+        <button type="button" class="close-btn" data-close="authModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted" id="authModalHint">Enter your owner password to unlock the editing studio.</p>
+      <form id="authForm" class="stack-form">
+        <div class="field">
+          <label for="ownerPasswordInput">Password</label>
+          <input type="password" id="ownerPasswordInput" required autocomplete="current-password" />
+        </div>
+        <div class="field hidden" id="confirmSetupField">
+          <label for="ownerConfirmPasswordInput">Confirm Password (min. 8 chars)</label>
+          <input type="password" id="ownerConfirmPasswordInput" minlength="8" autocomplete="new-password" />
+        </div>
+        <p class="error-text hidden" id="authErrorMsg"></p>
+        <button type="submit" class="btn btn-primary full-width" id="authSubmitBtn">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- WhatsApp Business Onboarding Modal -->
+  <div class="modal-backdrop hidden" id="whatsappModal" role="dialog" aria-modal="true" aria-labelledby="waModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="waModalTitle">List Your Business on WhatsApp</h3>
+        <button type="button" class="close-btn" data-close="whatsappModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted" id="waInstructionsText">Send your business details on WhatsApp and complete payment as instructed by the platform owner.</p>
+      <form id="whatsappForm" class="stack-form">
+        <div class="field">
+          <label for="waBizName">Business Name</label>
+          <input type="text" id="waBizName" maxlength="80" required />
+        </div>
+        <div class="field">
+          <label for="waCategory">Category</label>
+          <input type="text" id="waCategory" maxlength="50" required />
+        </div>
+        <div class="field">
+          <label for="waWebsite">Website Link (https://...)</label>
+          <input type="url" id="waWebsite" maxlength="200" placeholder="https://yourbusiness.com" />
+        </div>
+        <div class="field">
+          <label for="waGoodsSummary">Goods &amp; Prices to List</label>
+          <textarea id="waGoodsSummary" rows="2" maxlength="250" placeholder="e.g. Hoodies $25, Caps $10" required></textarea>
+        </div>
+        <div class="field">
+          <label for="waPaymentRef">OneMoney Payment Note / Reference (Optional)</label>
+          <input type="text" id="waPaymentRef" maxlength="100" placeholder="e.g. Paid via OneMoney ref..." />
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Open WhatsApp Chat</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shopping Cart Modal -->
+  <div class="modal-backdrop hidden" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="cartModalTitle">Your Shopping Cart</h3>
+        <button type="button" class="close-btn" data-close="cartModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="cartItemsList" class="cart-list"></div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total</span>
+          <strong>$<span id="cartTotalAmount">0.00</span></strong>
+        </div>
+        <div class="cart-actions">
+          <button type="button" class="btn btn-secondary" id="clearCartBtn">Clear</button>
+          <button type="button" class="btn btn-primary" id="checkoutWhatsappBtn">Checkout via WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
